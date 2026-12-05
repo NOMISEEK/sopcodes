@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOP 编码托管中心</title>
+<style>
+  :root{
+    --primary:#1f6feb;
+    --primary-dark:#1a5bc4;
+    --success:#1a7f37;
+    --danger:#cf222e;
+    --bg:#f3f6fb;
+    --card:#ffffff;
+    --text:#1f2328;
+    --muted:#656d76;
+    --border:#d8dee4;
+    --shadow:0 1px 3px rgba(31,35,40,.08),0 8px 24px rgba(31,35,40,.06);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+  }
+  header{
+    background:linear-gradient(135deg,#0f2f6b 0%,#1f6feb 100%);
+    color:#fff;padding:26px 18px 22px;text-align:center;
+  }
+  header h1{margin:0 0 6px;font-size:clamp(20px,4vw,30px);letter-spacing:1px;}
+  header p{margin:0;opacity:.92;font-size:14px;}
+  header .badges{margin-top:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+  .badge{
+    display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+    padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600;
+  }
+  main{max-width:1080px;margin:18px auto 60px;padding:0 14px;}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px 18px 20px;margin-bottom:18px;
+  }
+  .card h2{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px;}
+  .card .sub{color:var(--muted);font-size:13px;margin:0 0 14px;}
+  details.card summary{cursor:pointer;font-size:18px;font-weight:700;list-style:none;}
+  details.card summary::-webkit-details-marker{display:none;}
+  details.card summary::before{content:"⚙️ ";}
+
+  .grid{display:grid;gap:12px;}
+  .grid.cols-2{grid-template-columns:1fr 1fr;}
+  .grid.cols-3{grid-template-columns:1fr 1fr 1fr;}
+  @media(max-width:640px){
+    .grid.cols-2,.grid.cols-3{grid-template-columns:1fr;}
+    .card{padding:14px 12px 16px;}
+  }
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#3a4048;}
+  input[type=text],input[type=password],input[type=number],select{
+    width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:9px;
+    font-size:14px;background:#fff;color:var(--text);outline:none;transition:border .15s, box-shadow .15s;
+  }
+  input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(31,111,235,.14);}
+  .field{margin-bottom:12px;}
+  .row-token{display:flex;gap:8px;}
+  .row-token input{flex:1;}
+  .btn{
+    border:1px solid transparent;border-radius:9px;padding:9px 16px;font-size:14px;font-weight:600;
+    cursor:pointer;transition:background .15s,transform .05s;display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--primary);color:#fff;}
+  .btn-primary:hover{background:var(--primary-dark);}
+  .btn-success{background:var(--success);color:#fff;}
+  .btn-success:hover{background:#146a2c;}
+  .btn-outline{background:#fff;color:var(--primary);border-color:var(--border);}
+  .btn-outline:hover{border-color:var(--primary);}
+  .btn-danger-ghost{background:#fff;color:var(--danger);border-color:#f0b6bb;}
+  .btn-danger-ghost:hover{background:#fff1f2;}
+  .btn-sm{padding:5px 10px;font-size:12px;border-radius:7px;}
+  .btn:disabled{opacity:.55;cursor:not-allowed;}
+
+  .factory-picker{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .factory-opt{
+    flex:1;min-width:200px;border:2px solid var(--border);border-radius:12px;padding:12px 14px;
+    cursor:pointer;background:#fff;transition:border .15s, background .15s;text-align:left;
+  }
+  .factory-opt:hover{border-color:#a8c5f2;}
+  .factory-opt.active{border-color:var(--primary);background:#f0f6ff;}
+  .factory-opt .name{font-weight:700;font-size:15px;}
+  .factory-opt .prefix{font-family:ui-monospace,Consolas,monospace;color:var(--primary);font-weight:700;font-size:14px;}
+  .factory-opt .desc{font-size:12px;color:var(--muted);margin-top:2px;}
+
+  .next-panel{
+    background:#f0f6ff;border:1px solid #cfe0fa;border-radius:12px;padding:14px 16px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;
+  }
+  .next-panel .label{font-size:13px;color:var(--muted);}
+  .next-panel .code{
+    font-family:ui-monospace,Consolas,monospace;font-size:clamp(22px,5vw,34px);font-weight:800;color:var(--primary);letter-spacing:1px;
+  }
+  .next-panel .tip{font-size:12px;color:var(--muted);}
+
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+  @media(max-width:560px){.stats-grid{grid-template-columns:1fr;}}
+  .stat-card{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:linear-gradient(180deg,#fff,#fafbfc);}
+  .stat-card .p{font-family:ui-monospace,Consolas,monospace;font-weight:800;color:var(--primary);font-size:16px;}
+  .stat-card .meta{font-size:12px;color:var(--muted);margin-top:2px;}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .toolbar input,.toolbar select{max-width:260px;}
+  .toolbar .spacer{flex:1;}
+
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:820px;}
+  thead th{
+    background:#f6f8fa;text-align:left;padding:10px 12px;font-size:12px;color:#57606a;
+    position:sticky;top:0;border-bottom:1px solid var(--border);white-space:nowrap;
+  }
+  tbody td{padding:10px 12px;border-bottom:1px solid #eef1f4;vertical-align:middle;}
+  tbody tr:hover{background:#f6f9ff;}
+  tbody tr:last-child td{border-bottom:none;}
+  .code-cell{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--primary);white-space:nowrap;}
+  .copy-btn{border:none;background:none;cursor:pointer;font-size:13px;color:var(--muted);padding:0 3px;}
+  .copy-btn:hover{color:var(--primary);}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;}
+  .tag.ny{background:#e6f0ff;color:#1a5bc4;}
+  .tag.jy{background:#e8f7ec;color:#1a7f37;}
+  .actions{white-space:nowrap;}
+  .empty{padding:36px;text-align:center;color:var(--muted);}
+
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+    background:#24292f;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+    max-width:min(92vw,560px);z-index:999;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast.error{background:var(--danger);}
+  .toast.success{background:var(--success);}
+
+  .modal-mask{
+    position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;
+    z-index:900;padding:16px;
+  }
+  .modal-mask.open{display:flex;}
+  .modal{
+    background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:100%;max-width:480px;
+    padding:20px 20px 18px;
+  }
+  .modal h3{margin:0 0 14px;font-size:17px;}
+  .modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;}
+
+  .notice{
+    background:#fff8e6;border:1px solid #f2d88a;border-radius:10px;padding:10px 13px;font-size:12.5px;color:#7a5b00;margin-bottom:14px;
+  }
+  .notice a{color:var(--primary);}
+  .notice code,.help code{background:#eef1f4;border-radius:5px;padding:1px 6px;font-family:ui-monospace,Consolas,monospace;font-size:12px;}
+  .help{font-size:13px;color:var(--muted);}
+  .help ol{margin:8px 0 0;padding-left:20px;}
+  .help li{margin-bottom:5px;}
+  .muted{color:var(--muted);}
+  .small{font-size:12px;}
+  .mt8{margin-top:8px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>📋 SOP 编码托管中心</h1>
+  <p>统一登记、按顺序分配、防止编码重复</p>
+  <div class="badges">
+    <span class="badge">一厂 / 三厂 · WI-N-Y</span>
+    <span class="badge">四厂 · WI-J-Y</span>
+  </div>
+</header>
+
+<main>
+  <!-- 配置 -->
+  <details class="card" id="configCard" open>
+    <summary>仓库配置</summary>
+    <p class="sub">填写 GitHub 仓库信息，数据将保存在该仓库的 JSON 文件中。</p>
+    <div class="notice">
+      ⚠️ <b>Token 说明：</b>Personal Access Token 会保存在你当前浏览器的本地存储（localStorage）中，仅在调用 GitHub API 时随请求发送，不会上传到其他服务器。建议只授予最小权限：
+      Fine-grained token 选择 <b>Contents: Read and write</b>；Classic token 选择 <b>repo</b> 权限（公开仓库可用 <code>public_repo</code>）。
+    </div>
+    <div class="grid cols-3">
+      <div class="field">
+        <label>GitHub 用户名 / 组织名 *</label>
+        <input type="text" id="cfgOwner" placeholder="例如 zhangsan">
+      </div>
+      <div class="field">
+        <label>仓库名 *</label>
+        <input type="text" id="cfgRepo" placeholder="例如 sop-codes">
+      </div>
+      <div class="field">
+        <label>Personal Access Token（写入必填）</label>
+        <div class="row-token">
+          <input type="password" id="cfgToken" placeholder="ghp_xxx 或 github_pat_xxx">
+          <button class="btn btn-outline btn-sm" id="btnToggleToken" type="button">显示</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>分支</label>
+        <input type="text" id="cfgBranch" value="main" placeholder="main">
+      </div>
+      <div class="field">
+        <label>数据文件路径</label>
+        <input type="text" id="cfgPath" value="sop-codes.json" placeholder="sop-codes.json">
+      </div>
+      <div class="field">
+        <label>流水号位数</label>
+        <input type="number" id="cfgDigits" value="3" min="1" max="8">
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+      <button class="btn btn-primary" id="btnSaveConfig" type="button">💾 保存配置并加载</button>
+      <button class="btn btn-outline" id="btnReload" type="button">🔄 重新加载数据</button>
+    </div>
+    <div class="help mt8">
+      <b>📖 部署到 GitHub Pages：</b>
+      <ol>
+        <li>新建（或打开）一个 GitHub 仓库，把本 HTML 文件上传到仓库根目录，命名为 <code>index.html</code>。</li>
+        <li>仓库 <b>Settings → Pages → Source</b> 选择 <code>Deploy from a branch</code>，分支选 <code>main</code>、目录选 <code>/ (root)</code>，保存。</li>
+        <li>稍等片刻，访问 <code>https://你的用户名.github.io/仓库名/</code> 即可使用。</li>
+        <li>数据文件 <code>sop-codes.json</code> 会在首次占用编码时自动创建，无需手动新建。</li>
+      </ol>
+    </div>
+  </details>
+
+  <!-- 占用编码 -->
+  <section class="card">
+    <h2>✍️ 占用新编码</h2>
+    <p class="sub">选择厂区后，系统自动给出下一个可用流水号；提交后即锁定，别人无法再使用。</p>
+
+    <div class="factory-picker" id="factoryPicker">
+      <button type="button" class="factory-opt active" data-factory="NY">
+        <div class="name">一厂 / 三厂</div>
+        <div class="prefix">WI-N-Y</div>
+        <div class="desc">一厂、三厂共用编码段</div>
+      </button>
+      <button type="button" class="factory-opt" data-factory="JY">
+        <div class="name">四厂</div>
+        <div class="prefix">WI-J-Y</div>
+        <div class="desc">四厂独立编码段</div>
+      </button>
+    </div>
+
+    <div class="next-panel">
+      <div>
+        <div class="label">下一个可用编码</div>
+        <div class="code" id="nextCode">WI-N-Y-001</div>
+      </div>
+      <div class="tip">自动按当前最大流水号 +1 生成，保证顺序、不重复。</div>
+    </div>
+
+    <div class="grid cols-3">
+      <div class="field">
+        <label>使用人（姓名）*</label>
+        <input type="text" id="inputUser" placeholder="例如 张三">
+      </div>
+      <div class="field">
+        <label>用途 / 文件名称 *</label>
+        <input type="text" id="inputPurpose" placeholder="例如 冲压作业指导书">
+      </div>
+      <div class="field">
+        <label>手动流水号（可选，高级）</label>
+        <input type="number" id="inputSeq" min="1" placeholder="留空则自动使用下一个">
+      </div>
+    </div>
+    <div class="field">
+      <label>备注（可选）</label>
+      <input type="text" id="inputRemark" placeholder="例如 对应产品型号、产线等">
+    </div>
+    <div class="help" style="margin-bottom:12px;">
+      手动流水号规则：该厂区尚无任何记录时可指定起始号（如 050）；已有记录时必须等于系统推荐的下一个编号，确保严格按顺序排号。
+    </div>
+    <button class="btn btn-success" id="btnAllocate" type="button">🔒 占用该编码</button>
+  </section>
+
+  <!-- 已使用编码 -->
+  <section class="card">
+    <h2>📚 已使用编码</h2>
+    <p class="sub">所有同事提交后都会同步到这里，谁用了哪个编码一目了然。</p>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="p" id="statNYNext">WI-N-Y-001</div>
+        <div class="meta">一厂 / 三厂 · 已用 <span id="statNYCount">0</span> 个 · 下一个可用</div>
+      </div>
+      <div class="stat-card">
+        <div class="p" id="statJYNext">WI-J-Y-001</div>
+        <div class="meta">四厂 · 已用 <span id="statJYCount">0</span> 个 · 下一个可用</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="🔍 搜索编码 / 使用人 / 用途">
+      <select id="factoryFilter">
+        <option value="all">全部厂区</option>
+        <option value="WI-N-Y">一厂 / 三厂（WI-N-Y）</option>
+        <option value="WI-J-Y">四厂（WI-J-Y）</option>
+      </select>
+      <div class="spacer"></div>
+      <span class="small muted" id="resultCount"></span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>编码</th>
+            <th>厂区</th>
+            <th>流水号</th>
+            <th>使用人</th>
+            <th>用途 / 文件名称</th>
+            <th>备注</th>
+            <th>提交账号</th>
+            <th>更新时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="empty" id="emptyTip" style="display:none;">暂无编码记录。填写上方表单，点“占用该编码”即可生成第一条记录。</div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal">
+    <h3 id="modalTitle">编辑记录</h3>
+    <div class="field">
+      <label>使用人（姓名）*</label>
+      <input type="text" id="editUser">
+    </div>
+    <div class="field">
+      <label>用途 / 文件名称 *</label>
+      <input type="text" id="editPurpose">
+    </div>
+    <div class="field">
+      <label>备注</label>
+      <input type="text" id="editRemark">
+    </div>
+    <div class="actions">
+      <button class="btn btn-outline" id="btnCancelEdit" type="button">取消</button>
+      <button class="btn btn-primary" id="btnSaveEdit" type="button">保存修改</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- 常量 ----------
+  var STORAGE_KEY = "sopCodeConfigV1";
+  var FACTORIES = {
+    NY: { label: "一厂 / 三厂", prefix: "WI-N-Y" },
+    JY: { label: "四厂", prefix: "WI-J-Y" }
+  };
+
+  // ---------- 状态 ----------
+  var state = {
+    owner: "", repo: "", token: "", branch: "main", path: "sop-codes.json", digits: 3,
+    data: { version: 1, records: [] },
+    sha: null,
+    loaded: false,
+    editIndex: -1,
+    selectedFactory: "NY"
+  };
+
+  // ---------- 工具 ----------
+  function $(id){ return document.getElementById(id); }
+  function escapeHtml(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function utf8ToBase64(str){
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function base64ToUtf8(b64){
+    var bin = atob(b64.replace(/\s/g,""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+  function encodePath(path){
+    return String(path || "").split("/").map(function(seg){ return encodeURIComponent(seg); }).join("/");
+  }
+  function padSeq(seq){
+    var d = parseInt(state.digits, 10) || 3;
+    return String(seq).padStart(d, "0");
+  }
+  function formatTime(iso){
+    if (!iso) return "-";
+    try { return new Date(iso).toLocaleString("zh-CN", { hour12: false }); }
+    catch(e){ return iso; }
+  }
+  function toast(msg, type){
+    var el = $("toast");
+    el.textContent = msg;
+    el.className = "toast show" + (type ? " " + type : "");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(function(){ el.className = "toast"; }, 4200);
+  }
+
+  // ---------- 配置 ----------
+  function loadConfig(){
+    try {
+      var c = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      if (c.owner) $("cfgOwner").value = c.owner;
+      if (c.repo) $("cfgRepo").value = c.repo;
+      if (c.token) $("cfgToken").value = c.token;
+      $("cfgBranch").value = c.branch || "main";
+      $("cfgPath").value = c.path || "sop-codes.json";
+      $("cfgDigits").value = c.digits || 3;
+      state.owner = c.owner || "";
+      state.repo = c.repo || "";
+      state.token = c.token || "";
+      state.branch = c.branch || "main";
+      state.path = c.path || "sop-codes.json";
+      state.digits = parseInt(c.digits, 10) || 3;
+    } catch(e) {}
+  }
+  function saveConfig(){
+    state.owner = $("cfgOwner").value.trim();
+    state.repo = $("cfgRepo").value.trim();
+    state.token = $("cfgToken").value.trim();
+    state.branch = $("cfgBranch").value.trim() || "main";
+    state.path = $("cfgPath").value.trim() || "sop-codes.json";
+    state.digits = parseInt($("cfgDigits").value, 10) || 3;
+
+    if (!state.owner || !state.repo) { toast("请填写 GitHub 用户名和仓库名", "error"); return; }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      owner: state.owner, repo: state.repo, token: state.token,
+      branch: state.branch, path: state.path, digits: state.digits
+    }));
+    toast("配置已保存，正在加载数据…");
+    loadData();
+  }
+
+  // ---------- GitHub API ----------
+  function apiHeaders(){
+    var h = { "Accept": "application/vnd.github+json" };
+    if (state.token) h["Authorization"] = "Bearer " + state.token;
+    return h;
+  }
+  function contentUrl(){
+    return "https://api.github.com/repos/" + encodeURIComponent(state.owner) + "/" +
+      encodeURIComponent(state.repo) + "/contents/" + encodePath(state.path) +
+      "?ref=" + encodeURIComponent(state.branch || "main");
+  }
+
+  function setLoading(on){
+    $("btnSaveConfig").disabled = on;
+    $("btnReload").disabled = on;
+    $("btnAllocate").disabled = on;
+  }
+
+  function loadData(showToastMsg){
+    if (!state.owner || !state.repo) { toast("请先填写并保存仓库配置", "error"); return; }
+    setLoading(true);
+    return fetch(contentUrl(), { headers: apiHeaders() })
+      .then(function(res){
+        if (res.status === 404) {
+          // 文件不存在：视为空数据，首次写入时会创建
+          state.data = { version: 1, records: [] };
+          state.sha = null;
+          state.loaded = true;
+          render();
+          if (showToastMsg) {
+            toast(state.token ? "数据文件尚不存在，首次占用编码时将自动创建" : "未找到数据文件；若仓库为私有，请填写 Token 后重新加载");
+          }
+          return;
+        }
+        if (!res.ok) {
+          return res.json().catch(function(){ return {}; }).then(function(j){
+            throw new Error("加载失败 (" + res.status + "): " + (j.message || res.statusText));
+          });
+        }
+        return res.json().then(function(j){
+          var text = base64ToUtf8(j.content || "");
+          var parsed;
+          try { parsed = JSON.parse(text); } catch(e){ throw new Error("数据文件不是合法 JSON"); }
+          if (Array.isArray(parsed)) parsed = { version: 1, records: parsed };
+          if (!parsed || !Array.isArray(parsed.records)) parsed = { version: 1, records: [] };
+          state.data = parsed;
+          state.sha = j.sha || null;
+          state.loaded = true;
+          render();
+          if (showToastMsg) toast("✅ 已加载 " + state.data.records.length + " 条编码记录", "success");
+        });
+      })
+      .catch(function(e){
+        toast(e.message || String(e), "error");
+      })
+      .finally(function(){ setLoading(false); });
+  }
+
+  function performWrite(newData, message){
+    if (!state.owner || !state.repo) return Promise.reject(new Error("请先填写并保存仓库配置"));
+    if (!state.token) return Promise.reject(new Error("写入需要 Personal Access Token，请在配置中填写"));
+    var body = {
+      message: message,
+      content: utf8ToBase64(JSON.stringify(newData, null, 2)),
+      branch: state.branch || "main"
+    };
+    if (state.sha) body.sha = state.sha;
+
+    return fetch("https://api.github.com/repos/" + encodeURIComponent(state.owner) + "/" +
+        encodeURIComponent(state.repo) + "/contents/" + encodePath(state.path), {
+      method: "PUT",
+      headers: Object.assign({ "Content-Type": "application/json" }, apiHeaders()),
+      body: JSON.stringify(body)
+    }).then(function(res){
+      if (res.status === 409 || res.status === 422) {
+        // 乐观锁冲突：文件已被他人更新
+        return loadData().then(function(){
+          throw new Error("数据刚被其他同事更新，已为你重新加载最新数据，请核对后重试");
+        });
+      }
+      if (!res.ok) {
+        return res.json().catch(function(){ return {}; }).then(function(j){
+          throw new Error("写入失败 (" + res.status + "): " + (j.message || res.statusText));
+        });
+      }
+      return res.json().then(function(j){
+        state.data = newData;
+        state.sha = (j.content && j.content.sha) || null;
+        render();
+      });
+    });
+  }
+
+  // ---------- 计算 ----------
+  function recordsOf(prefix){
+    return state.data.records.filter(function(r){ return r.prefix === prefix; });
+  }
+  function computeStats(prefix){
+    var nums = recordsOf(prefix).map(function(r){ var n = parseInt(r.seq, 10); return isNaN(n) ? 0 : n; });
+    var max = nums.length ? Math.max.apply(null, nums) : 0;
+    return { count: nums.length, max: max, next: max + 1 };
+  }
+
+  // ---------- 渲染 ----------
+  function render(){
+    renderStats();
+    renderTable();
+    updateNextPreview();
+  }
+  function renderStats(){
+    var ny = computeStats("WI-N-Y");
+    var jy = computeStats("WI-J-Y");
+    $("statNYNext").textContent = "WI-N-Y-" + padSeq(ny.next);
+    $("statNYCount").textContent = ny.count;
+    $("statJYNext").textContent = "WI-J-Y-" + padSeq(jy.next);
+    $("statJYCount").textContent = jy.count;
+  }
+  function updateNextPreview(){
+    var fac = FACTORIES[state.selectedFactory] || FACTORIES.NY;
+    var st = computeStats(fac.prefix);
+    $("nextCode").textContent = fac.prefix + "-" + padSeq(st.next);
+  }
+  function renderTable(){
+    var search = $("searchInput").value.trim().toLowerCase();
+    var filter = $("factoryFilter").value;
+    var rows = state.data.records.slice();
+
+    rows.sort(function(a, b){
+      var pa = a.prefix === "WI-N-Y" ? 0 : 1;
+      var pb = b.prefix === "WI-N-Y" ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      var na = parseInt(a.seq, 10) || 0;
+      var nb = parseInt(b.seq, 10) || 0;
+      return na - nb;
+    });
+
+    var filtered = rows.filter(function(r){
+      if (filter !== "all" && r.prefix !== filter) return false;
+      if (!search) return true;
+      var hay = [r.code, r.user, r.purpose, r.remark, r.createdBy, r.factory].join(" ").toLowerCase();
+      return hay.indexOf(search) !== -1;
+    });
+
+    var tbody = $("tableBody");
+    tbody.innerHTML = "";
+    if (filtered.length === 0) {
+      $("emptyTip").style.display = "block";
+      $("resultCount").textContent = "";
+      return;
+    }
+    $("emptyTip").style.display = "none";
+    $("resultCount").textContent = "共 " + filtered.length + " 条";
+
+    filtered.forEach(function(r, idx){
+      var tr = document.createElement("tr");
+
+      var tdIdx = document.createElement("td");
+      tdIdx.textContent = idx + 1;
+      tr.appendChild(tdIdx);
+
+      var tdCode = document.createElement("td");
+      var span = document.createElement("span");
+      span.className = "code-cell";
+      span.textContent = r.code || "-";
+      var copy = document.createElement("button");
+      copy.className = "copy-btn";
+      copy.title = "复制编码";
+      copy.textContent = "⧉";
+      copy.addEventListener("click", function(){ copyText(r.code); });
+      tdCode.appendChild(span);
+      tdCode.appendChild(copy);
+      tr.appendChild(tdCode);
+
+      var tdFac = document.createElement("td");
+      var tag = document.createElement("span");
+      tag.className = "tag " + (r.prefix === "WI-J-Y" ? "jy" : "ny");
+      tag.textContent = r.factory || r.prefix || "-";
+      tdFac.appendChild(tag);
+      tr.appendChild(tdFac);
+
+      var tdSeq = document.createElement("td");
+      tdSeq.textContent = r.seq != null ? r.seq : "-";
+      tr.appendChild(tdSeq);
+
+      var tdUser = document.createElement("td");
+      tdUser.textContent = r.user || "-";
+      tr.appendChild(tdUser);
+
+      var tdPurpose = document.createElement("td");
+      tdPurpose.textContent = r.purpose || "-";
+      tr.appendChild(tdPurpose);
+
+      var tdRemark = document.createElement("td");
+      tdRemark.textContent = r.remark || "-";
+      tr.appendChild(tdRemark);
+
+      var tdBy = document.createElement("td");
+      tdBy.textContent = r.createdBy || "-";
+      tr.appendChild(tdBy);
+
+      var tdTime = document.createElement("td");
+      tdTime.textContent = formatTime(r.updatedAt || r.createdAt);
+      tr.appendChild(tdTime);
+
+      var tdAct = document.createElement("td");
+      tdAct.className = "actions";
+      var btnEdit = document.createElement("button");
+      btnEdit.className = "btn btn-outline btn-sm";
+      btnEdit.textContent = "编辑";
+      btnEdit.addEventListener("click", function(){ openEdit(idx); });
+      var btnDel = document.createElement("button");
+      btnDel.className = "btn btn-danger-ghost btn-sm";
+      btnDel.textContent = "删除";
+      btnDel.style.marginLeft = "6px";
+      btnDel.addEventListener("click", function(){ deleteRecord(idx); });
+      tdAct.appendChild(btnEdit);
+      tdAct.appendChild(btnDel);
+      tr.appendChild(tdAct);
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ toast("已复制 " + text, "success"); },
+        function(){ fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); toast("已复制 " + text, "success"); }
+    catch(e){ toast("复制失败，请手动复制"); }
+    document.body.removeChild(ta);
+  }
+
+  // ---------- 厂区选择 ----------
+  function selectFactory(key){
+    state.selectedFactory = key;
+    var opts = document.querySelectorAll(".factory-opt");
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].classList.toggle("active", opts[i].getAttribute("data-factory") === key);
+    }
+    updateNextPreview();
+  }
+
+  // ---------- 占用编码 ----------
+  function allocate(){
+    if (!state.loaded) { toast("请先保存配置并加载数据", "error"); return; }
+    var fac = FACTORIES[state.selectedFactory] || FACTORIES.NY;
+    var st = computeStats(fac.prefix);
+    var seqInput = $("inputSeq").value.trim();
+    var seq;
+
+    if (seqInput) {
+      seq = Number(seqInput);
+      if (!Number.isInteger(seq) || seq < 1) { toast("流水号必须是不小于 1 的整数", "error"); return; }
+      var dup = state.data.records.some(function(r){
+        return r.prefix === fac.prefix && String(parseInt(r.seq, 10)) === String(seq);
+      });
+      if (dup) { toast("编码 " + fac.prefix + "-" + padSeq(seq) + " 已被占用，不能重复使用", "error"); return; }
+      if (st.count > 0 && seq !== st.next) {
+        toast("必须按顺序排编码：当前下一个应为 " + fac.prefix + "-" + padSeq(st.next), "error");
+        return;
+      }
+    } else {
+      seq = st.next;
+    }
+
+    var user = $("inputUser").value.trim();
+    var purpose = $("inputPurpose").value.trim();
+    if (!user) { toast("请填写使用人姓名", "error"); return; }
+    if (!purpose) { toast("请填写用途 / 文件名称", "error"); return; }
+
+    var record = {
+      code: fac.prefix + "-" + padSeq(seq),
+      prefix: fac.prefix,
+      factory: fac.label,
+      seq: String(seq),
+      user: user,
+      purpose: purpose,
+      remark: $("inputRemark").value.trim(),
+      createdBy: state.owner || "未知",
+      createdAt: new Date().toISOString()
+    };
+
+    var newData = { version: state.data.version || 1, records: state.data.records.concat([record]) };
+    $("btnAllocate").disabled = true;
+    performWrite(newData, "占用 SOP 编码 " + record.code + "（" + user + "）")
+      .then(function(){
+        toast("✅ 编码 " + record.code + " 已成功占用", "success");
+        $("inputUser").value = "";
+        $("inputPurpose").value = "";
+        $("inputRemark").value = "";
+        $("inputSeq").value = "";
+        updateNextPreview();
+      })
+      .catch(function(e){ toast(e.message || String(e), "error"); })
+      .finally(function(){ $("btnAllocate").disabled = false; });
+  }
+
+  // ---------- 编辑 / 删除 ----------
+  function openEdit(realIndex){
+    // 注意：renderTable 中传入的是过滤后数组的索引，这里需要映射回原数组
+    var rec = findRecordByFilteredIndex(realIndex);
+    if (!rec) return;
+    state.editIndex = state.data.records.indexOf(rec);
+    $("modalTitle").textContent = "编辑 " + rec.code;
+    $("editUser").value = rec.user || "";
+    $("editPurpose").value = rec.purpose || "";
+    $("editRemark").value = rec.remark || "";
+    $("modalMask").classList.add("open");
+  }
+  function findRecordByFilteredIndex(idx){
+    var search = $("searchInput").value.trim().toLowerCase();
+    var filter = $("factoryFilter").value;
+    var rows = state.data.records.slice();
+    rows.sort(function(a, b){
+      var pa = a.prefix === "WI-N-Y" ? 0 : 1;
+      var pb = b.prefix === "WI-N-Y" ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      var na = parseInt(a.seq, 10) || 0;
+      var nb = parseInt(b.seq, 10) || 0;
+      return na - nb;
+    });
+    var filtered = rows.filter(function(r){
+      if (filter !== "all" && r.prefix !== filter) return false;
+      if (!search) return true;
+      var hay = [r.code, r.user, r.purpose, r.remark, r.createdBy, r.factory].join(" ").toLowerCase();
+      return hay.indexOf(search) !== -1;
+    });
+    return filtered[idx];
+  }
+  function closeModal(){ $("modalMask").classList.remove("open"); state.editIndex = -1; }
+  function saveEdit(){
+    var idx = state.editIndex;
+    if (idx < 0 || !state.data.records[idx]) return;
+    var rec = state.data.records[idx];
+    var user = $("editUser").value.trim();
+    var purpose = $("editPurpose").value.trim();
+    if (!user) { toast("使用人不能为空", "error"); return; }
+    if (!purpose) { toast("用途不能为空", "error"); return; }
+    var records = state.data.records.slice();
+    records[idx] = Object.assign({}, rec, {
+      user: user,
+      purpose: purpose,
+      remark: $("editRemark").value.trim(),
+      updatedAt: new Date().toISOString()
+    });
+    var newData = { version: state.data.version || 1, records: records };
+    $("btnSaveEdit").disabled = true;
+    performWrite(newData, "修改 SOP 编码 " + rec.code + " 信息")
+      .then(function(){ toast("✅ 已保存修改", "success"); closeModal(); })
+      .catch(function(e){ toast(e.message || String(e), "error"); })
+      .finally(function(){ $("btnSaveEdit").disabled = false; });
+  }
+  function deleteRecord(idx){
+    var rec = findRecordByFilteredIndex(idx);
+    if (!rec) return;
+    var realIndex = state.data.records.indexOf(rec);
+    if (!confirm("确定删除编码 " + rec.code + "（" + (rec.user || "-") + "）吗？\n删除后该编号可被重新占用。")) return;
+    var records = state.data.records.filter(function(_, i){ return i !== realIndex; });
+    var newData = { version: state.data.version || 1, records: records };
+    performWrite(newData, "删除 SOP 编码 " + rec.code)
+      .then(function(){ toast("已删除 " + rec.code, "success"); })
+      .catch(function(e){ toast(e.message || String(e), "error"); });
+  }
+
+  // ---------- 事件绑定 ----------
+  function bindEvents(){
+    $("btnSaveConfig").addEventListener("click", saveConfig);
+    $("btnReload").addEventListener("click", function(){ if (state.owner && state.repo) loadData(true); else toast("请先保存配置", "error"); });
+    $("btnToggleToken").addEventListener("click", function(){
+      var inp = $("cfgToken");
+      if (inp.type === "password") { inp.type = "text"; this.textContent = "隐藏"; }
+      else { inp.type = "password"; this.textContent = "显示"; }
+    });
+    var opts = document.querySelectorAll(".factory-opt");
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].addEventListener("click", function(){ selectFactory(this.getAttribute("data-factory")); });
+    }
+    $("btnAllocate").addEventListener("click", allocate);
+    $("btnSaveEdit").addEventListener("click", saveEdit);
+    $("btnCancelEdit").addEventListener("click", closeModal);
+    $("modalMask").addEventListener("click", function(e){ if (e.target === this) closeModal(); });
+    $("searchInput").addEventListener("input", renderTable);
+    $("factoryFilter").addEventListener("change", renderTable);
+    $("inputSeq").addEventListener("input", function(){
+      // 仅提示参考，不改变自动推荐
+    });
+  }
+
+  // ---------- 启动 ----------
+  function init(){
+    loadConfig();
+    bindEvents();
+    render();
+    if (state.owner && state.repo) {
+      // 自动加载一次（静默）
+      loadData(false);
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>
